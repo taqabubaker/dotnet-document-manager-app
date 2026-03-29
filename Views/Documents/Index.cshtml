@@ -1,0 +1,84 @@
+@model IEnumerable<DocumentManagerApp.Models.Document>
+
+@{
+    ViewData["Title"] = "My Documents";
+}
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0 text-primary"><i class="bi bi-folder-fill"></i> @ViewData["Title"]</h2>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-5">
+        <div class="card-header bg-primary text-white font-weight-bold">
+            <i class="bi bi-cloud-arrow-up-fill"></i> Upload New Document
+        </div>
+        <div class="card-body bg-light">
+            <form asp-action="Upload" method="post" enctype="multipart/form-data">
+                <div class="input-group">
+                    <input type="file" name="file" class="form-control" required />
+                    <button type="submit" class="btn btn-primary px-4 fw-bold">Upload</button>
+                </div>
+            </form>
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger mt-3 fw-bold shadow-sm">
+                    <i class="bi bi-exclamation-triangle-fill"></i> @TempData["ErrorMessage"]
+                </div>
+            }
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="text-danger mt-2 fw-bold">
+                    @Html.ValidationSummary()
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info shadow-sm">
+            <i class="bi bi-info-circle-fill"></i> You have not uploaded any documents yet. Let's get started by uploading one above!
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-hover table-striped mb-0 align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th scope="col">Original Name</th>
+                        <th scope="col">Internal Reference</th>
+                        <th scope="col">Upload Date</th>
+                        <th scope="col" class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var doc in Model)
+                    {
+                        var ext = System.IO.Path.GetExtension(doc.OriginalName).ToLowerInvariant();
+                        var viewableExtensions = new[] { ".pdf", ".jpg", ".jpeg", ".png", ".gif", ".txt", ".csv" };
+                        var isViewable = viewableExtensions.Contains(ext);
+
+                        <tr>
+                            <td class="fw-bold">@doc.OriginalName</td>
+                            <td class="text-muted small">@doc.FileName</td>
+                            <td>@doc.UploadDate.ToString("MMM dd, yyyy HH:mm")</td>
+                            <td class="text-center">
+                                @if (isViewable)
+                                {
+                                    <a asp-action="ViewDocument" asp-route-id="@doc.Id" target="_blank" class="btn btn-sm btn-outline-info px-3 rounded-pill fw-bold me-1">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                }
+                                <a asp-action="Download" asp-route-id="@doc.Id" class="btn btn-sm btn-outline-success px-3 rounded-pill fw-bold">
+                                    <i class="bi bi-download"></i> Download
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
